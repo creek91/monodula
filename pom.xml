@@ -11,16 +11,6 @@
   <description>A modular monolith framework with zero-code splitting for Spring Boot</description>
   <url>https://github.com/creek91/monodula</url>
 
-  <issueManagement>
-    <system>GitHub Issues</system>
-    <url>https://github.com/creek91/monodula/issues</url>
-  </issueManagement>
-
-  <ciManagement>
-    <system>GitHub Actions</system>
-    <url>https://github.com/creek91/monodula/actions</url>
-  </ciManagement>
-
   <licenses>
     <license>
       <name>The Apache License, Version 2.0</name>
@@ -50,6 +40,16 @@
     <developerConnection>scm:git:git@github.com:creek91/monodula.git</developerConnection>
     <url>https://github.com/creek91/monodula/tree/main</url>
   </scm>
+
+  <issueManagement>
+    <system>GitHub Issues</system>
+    <url>https://github.com/creek91/monodula/issues</url>
+  </issueManagement>
+
+  <ciManagement>
+    <system>GitHub Actions</system>
+    <url>https://github.com/creek91/monodula/actions</url>
+  </ciManagement>
 
   <properties>
     <revision>1.0.2</revision>
@@ -233,10 +233,10 @@
           <executions>
             <execution>
               <id>sign-artifacts</id>
-              <phase>verify</phase>
               <goals>
                 <goal>sign</goal>
               </goals>
+              <phase>verify</phase>
             </execution>
           </executions>
         </plugin>
@@ -260,17 +260,17 @@
           <executions>
             <execution>
               <id>flatten</id>
-              <phase>process-resources</phase>
               <goals>
                 <goal>flatten</goal>
               </goals>
+              <phase>process-resources</phase>
             </execution>
             <execution>
               <id>flatten.clean</id>
-              <phase>clean</phase>
               <goals>
                 <goal>clean</goal>
               </goals>
+              <phase>clean</phase>
             </execution>
           </executions>
         </plugin>
