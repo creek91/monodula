@@ -51,8 +51,9 @@ class FileGeneratorTest {
         String content = Files.readString(pomFile.toPath());
         // monodula-archunit dependency should not have a version tag;
         // version is managed by root pom dependencyManagement
-        assertThat(content).containsSubsequence(
-                "<artifactId>monodula-archunit</artifactId>", "<scope>test</scope>");
+        assertThat(content)
+                .containsSubsequence(
+                        "<artifactId>monodula-archunit</artifactId>", "<scope>test</scope>");
     }
 
     @Test

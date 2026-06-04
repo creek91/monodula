@@ -9,8 +9,8 @@
   </parent>
 
   <artifactId>monodula-maven-plugin</artifactId>
-  <name>Monodula Maven Plugin</name>
   <packaging>maven-plugin</packaging>
+  <name>Monodula Maven Plugin</name>
 
   <dependencies>
     <dependency>
