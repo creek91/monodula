@@ -230,12 +230,15 @@ mvn monodula:check
 
 Output:
 ```
-[ERROR] R001: module-b-core → module-a-core
-[ERROR] R003: module-a-api → module-a-core
-[INFO] Monodula boundary violations found: 2
+[ERROR] R001: module-b-core → module-a-core (core cannot depend on other module's core)
+[ERROR] R003: module-a-api → module-a-core (api cannot depend on core)
+[ERROR] Failed to execute goal ... monodula:check ... Monodula check violations found: 2
 ```
 
-`monodula:check` scans `<dependencies>` declarations in every reactor module's `pom.xml`. Only intra-project dependencies are validated; third-party libraries are ignored.
+`monodula:check` runs two classes of Maven pom.xml rules:
+
+1. **R001–R007 (layer boundaries):** validates dependencies **between reactor modules** only; third-party libraries are ignored.
+2. **R008 (dependency versions):** validates **every reactor module** (including the root pom)—no `<version>` in `<dependencies>`; versions belong in `dependencyManagement`.
 
 | Rule | Source | Target | Constraint |
 |------|--------|--------|------------|
@@ -248,6 +251,23 @@ Output:
 | R007 ¹ | any | itself | Module cannot declare a dependency on itself |
 
 ¹ R007 is enforced by `monodula:check` (Maven pom.xml level) only. There is no ArchUnit counterpart in `monodula-archunit`.
+
+**R008 — dependency version management**
+
+| Rule | Modules checked | Subject | Constraint |
+|------|-----------------|---------|------------|
+| R008 | All reactor modules (incl. root pom) | Each coordinate in `<dependencies>` | Must not declare `<version>`; manage versions in `dependencyManagement` |
+| R008-PARSE | Same | pom file readability | Build fails if pom cannot be read for R008 |
+
+R008 and R008-PARSE are enforced by `monodula:check` only; no ArchUnit counterpart (same as R007).
+
+Example violation:
+
+```
+[ERROR] R008: payment-core → org.projectlombok:lombok (declares explicit <version> — manage it in dependencyManagement)
+```
+
+Run the full check from the project root (`mvn monodula:check` or bound `verify`). A partial reactor build (`-pl`) only checks the selected modules.
 
 All violations are `ERROR` severity and fail the build.
 

@@ -230,12 +230,15 @@ mvn monodula:check
 
 输出：
 ```
-[ERROR] R001: module-b-core → module-a-core
-[ERROR] R003: module-a-api → module-a-core
-[INFO] Monodula boundary violations found: 2
+[ERROR] R001: module-b-core → module-a-core (core cannot depend on other module's core)
+[ERROR] R003: module-a-api → module-a-core (api cannot depend on core)
+[ERROR] Failed to execute goal ... monodula:check ... Monodula check violations found: 2
 ```
 
-`monodula:check` 扫描 reactor 中每个模块 `pom.xml` 的 `<dependencies>` 声明，仅校验项目内部模块之间的依赖，第三方库被忽略。
+`monodula:check` 包含两类 Maven pom.xml 规则：
+
+1. **R001–R007（层边界）：** 仅校验 reactor **内部模块之间**的依赖；第三方库忽略。
+2. **R008（依赖版本）：** 校验**所有 reactor 模块**（含根 pom）的 `<dependencies>` 不得写 `<version>`；版本应在 `dependencyManagement` 中管理。
 
 | 规则 | 来源模块 | 目标模块 | 约束说明 |
 |------|---------|---------|---------|
@@ -248,6 +251,23 @@ mvn monodula:check
 | R007 ¹ | 任意 | 自身 | 模块不能在 pom.xml 中声明对自己的依赖 |
 
 ¹ R007 仅由 `monodula:check`（Maven pom.xml 层面）校验，`monodula-archunit` 中没有对应的 ArchUnit 规则。
+
+**R008 — 依赖版本管理**
+
+| 规则 | 检查模块 | 检查对象 | 约束说明 |
+|------|---------|---------|---------|
+| R008 | 所有 reactor 模块（含根 pom） | `<dependencies>` 中每个依赖坐标 | 不得声明 `<version>`；版本由 `dependencyManagement` 统一管理 |
+| R008-PARSE | 同上 | pom 文件可读性 | pom 无法读取时构建失败 |
+
+R008 / R008-PARSE 仅由 `monodula:check` 校验，无 ArchUnit 对应项（同 R007）。
+
+违规示例：
+
+```
+[ERROR] R008: payment-core → org.projectlombok:lombok (declares explicit <version> — manage it in dependencyManagement)
+```
+
+完整校验须在项目根目录执行（`mvn monodula:check` 或绑定的 `verify`）；使用 `-pl` 部分构建时仅检查选中的模块。
 
 所有违规均为 `ERROR` 级别，会导致构建失败。
 
